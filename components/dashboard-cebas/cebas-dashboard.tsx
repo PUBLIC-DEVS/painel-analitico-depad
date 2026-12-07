@@ -176,9 +176,10 @@ function DonutChart({
           innerRadius="50%"
           outerRadius="80%"
           strokeWidth={2}
-          label={({ nome, percent }) =>
-            `${nome} ${(percent * 100).toFixed(0)}%`
-          }
+          label={({ name, percent }) => {
+            if (name == null || percent == null) return name;
+            return `${name} ${(percent * 100).toFixed(0)}%`;
+          }}
           labelLine={false}
         >
           {data.map((_, i) => (

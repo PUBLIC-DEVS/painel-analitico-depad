@@ -162,18 +162,6 @@ const cell = (g: string[][], row: number, col: number) =>
 const numCell = (g: string[][], row: number, col: number) => num(cell(g, row, col));
 
 /**
- * Procura a primeira row (0-based) onde `col` (0-based) contém `text`.
- * Busca case-insensitive. Retorna -1 se não achar.
- */
-function findRow(g: string[][], col: number, text: string): number {
-  const lower = text.toLowerCase();
-  for (let r = 0; r < g.length; r++) {
-    if ((g[r]?.[col] ?? "").trim().toLowerCase().includes(lower)) return r;
-  }
-  return -1;
-}
-
-/**
  * Detecta quais colunas da `headerRow` (0-based) têm conteúdo e devolve seus
  * índices 0-based, na ordem em que aparecem. Útil para tabelas com colunas
  * espaçadas por merges.
@@ -337,30 +325,30 @@ function parsePainelGerencial(
     const row = g[r];
     if (!row) break;
 
-    // Tipo de requerimento (A=0, valor em C=2 ou B=1)
+    // Tipo de requerimento: categoria em A, quantidade em B.
     const tipoNome = (row[0] ?? "").trim();
     if (tipoNome) {
       tipoRequerimento.push({
         nome: tipoNome,
-        quantidade: num(row[2]) || num(row[1]),
+        quantidade: num(row[1]),
       });
     }
 
-    // Motivo de recebimento (E=4, valor em G=6 ou F=5)
+    // Motivo de recebimento: categoria em E, quantidade em F.
     const motivoNome = (row[4] ?? "").trim();
     if (motivoNome) {
       motivoRecebimento.push({
         nome: motivoNome,
-        quantidade: num(row[6]) || num(row[5]),
+        quantidade: num(row[5]),
       });
     }
 
-    // Macrorregião (I=8, valor em K=10 ou J=9)
+    // Macrorregião: categoria em I, quantidade em J.
     const regiaoNome = (row[8] ?? "").trim();
     if (regiaoNome) {
       macroregiao.push({
         nome: regiaoNome,
-        quantidade: num(row[10]) || num(row[9]),
+        quantidade: num(row[9]),
       });
     }
   }
@@ -373,7 +361,7 @@ function parsePainelGerencial(
   const processosComPendencia = num(ppText.split("\n").pop());
 
   const pendItens: { descricao: string; quantidade: number }[] = [];
-  for (let r = 148; r <= 157; r++) {
+  for (let r = 149; r <= 157; r++) {
     // 0-based
     const row = g[r];
     if (!row) break;
