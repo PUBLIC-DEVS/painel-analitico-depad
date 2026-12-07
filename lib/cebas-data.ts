@@ -109,26 +109,14 @@ export interface CebasData {
 
 /* ═══════════════════════════ Infra Graph API ═══════════════════════════ */
 
-// Arquivo "BASE CEBAS - CONSOLIDADA FINAL v3.xlsx" no SharePoint.
-// Por padrão é lido pelo link de compartilhamento (Graph /shares), sem precisar do GUID.
-// Plano B: se CEBAS_FILE_ID (uniqueId, sem chaves) estiver definido no ambiente, ele tem prioridade.
-const CEBAS_SHARE_URL =
-  "https://mdsgov.sharepoint.com/:x:/s/EquipeDEPAD/IQAQwX7AAZJsQaibASWkP8ngARosZsfxc6Vj4LVW07QY-Kc";
-const CEBAS_FILE_ID = process.env.CEBAS_FILE_ID ?? "";
-
-// Codificação exigida pela Graph para links de compartilhamento: "u!" + base64url sem padding.
-const shareId = (url: string) =>
-  "u!" + Buffer.from(url, "utf8").toString("base64").replace(/=+$/, "").replace(/\//g, "_").replace(/\+/g, "-");
-
-const cebasBase = () =>
-  CEBAS_FILE_ID
-    ? `https://graph.microsoft.com/v1.0/sites/` +
-      `${config.sharepoint.hostname},52f29331-c2f3-49dd-a449-d2c173ec9eba,5f34bf7f-2136-4760-b81b-72e398af492d` +
-      `/drive/items/${CEBAS_FILE_ID}`
-    : `https://graph.microsoft.com/v1.0/shares/${shareId(CEBAS_SHARE_URL)}/driveItem`;
+// Identificador do arquivo "BASE CEBAS - CONSOLIDADA FINAL v3.xlsx" na biblioteca do DEPAD.
+const CEBAS_FILE_ID =
+  process.env.CEBAS_FILE_ID?.trim() || "c07ec110-9201-416c-a89b-0125a43fc9e0";
 
 const cebasEndpoint = (aba: string) =>
-  `${cebasBase()}/workbook/worksheets('${encodeURIComponent(aba)}')/usedRange?$select=text`;
+  `https://graph.microsoft.com/v1.0/sites/` +
+  `${config.sharepoint.hostname},52f29331-c2f3-49dd-a449-d2c173ec9eba,5f34bf7f-2136-4760-b81b-72e398af492d` +
+  `/drive/items/${CEBAS_FILE_ID}/workbook/worksheets('${encodeURIComponent(aba)}')/usedRange?$select=text`;
 
 /** Lê uma aba inteira da planilha CEBAS e devolve o grid completo (sem pular header). */
 async function lerAbaCebas(token: string, aba: string): Promise<string[][]> {
